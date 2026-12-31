@@ -1,0 +1,138 @@
+/* ch11 additions on top of the shared shell in index.css. Motion stops under prefers-reduced-motion
+   (rule in index.css). */
+
+.method-get { background: var(--info); color: #04202b; }
+.method-post { background: var(--good); color: #05210f; }
+.method-put, .method-patch { background: var(--warn); color: #2a1a00; }
+.method-delete { background: var(--bad); }
+
+.topbar-links { display: flex; gap: 8px; align-items: center; }
+
+/* ---------- Animated flow diagram ---------- */
+.flow { display: grid; gap: 10px; }
+.flow-svg { width: 100%; height: auto; }
+.flow-edge { stroke: var(--accent); stroke-width: 2.2; stroke-dasharray: 8 8; animation: dash 1.2s linear infinite; opacity: 0.85; }
+.flow-edge-label { fill: var(--text-muted); font-size: 11px; }
+.flow-subhead { margin-top: 10px; }
+
+.loop-steps {
+  list-style: none; margin: 0; padding: 0; display: grid; gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+.loop-step {
+  position: relative; display: grid; gap: 4px; padding: 12px 14px 12px 46px; border-radius: 12px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  animation: card-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.loop-step:hover { transform: translateY(-2px); border-color: var(--accent); }
+.loop-index {
+  position: absolute; left: 12px; top: 12px; width: 24px; height: 24px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 0.8rem; font-weight: 700; color: #fff;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  animation: pulse 2.4s infinite;
+}
+
+/* ---------- Status cards ---------- */
+.status-card { display: grid; gap: 6px; }
+.status-icon {
+  width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent);
+}
+.status-card.tone-good .status-icon { background: color-mix(in srgb, var(--good) 18%, transparent); color: var(--good); }
+.status-card.tone-bad .status-icon { background: color-mix(in srgb, var(--bad) 18%, transparent); color: var(--bad); }
+.status-card.tone-warn .status-icon { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
+.status-value { font-size: 1.35rem; font-weight: 700; overflow-wrap: anywhere; }
+
+/* ---------- Stop reasons ---------- */
+.stop-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.stop-card {
+  border-radius: 12px; padding: 12px 14px; background: var(--surface-2); border: 1px solid var(--border);
+  border-left: 4px solid var(--kind, var(--accent)); display: grid; gap: 6px;
+  transition: transform 0.2s ease;
+}
+.stop-card:hover { transform: translateY(-2px); }
+.stop-card code { overflow-wrap: anywhere; }
+
+/* ---------- Infographic blocks ---------- */
+.kpi-strip .kpi { display: grid; gap: 4px; align-content: start; }
+.kpi-strip { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin-bottom: 16px; }
+.hero-card {
+  background: linear-gradient(140deg, var(--surface-3), var(--surface)); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); margin-bottom: 16px; position: relative; overflow: hidden;
+}
+.hero-card::after {
+  content: ''; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent-2) 35%, transparent), transparent 70%);
+  animation: float 6s ease-in-out infinite; pointer-events: none;
+}
+
+/* ---------- Knowledge base ---------- */
+.term-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.term-card { display: grid; gap: 6px; transition: transform 0.2s ease, border-color 0.2s ease; }
+.term-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+.term-card h3 { margin: 0; }
+.where { font-family: var(--mono); font-size: 0.78rem; color: var(--accent); overflow-wrap: anywhere; }
+.criteria-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.criteria-list li { display: grid; gap: 4px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); }
+.quote {
+  margin: 0 0 8px; padding: 10px 14px; border-left: 3px solid var(--accent-2); background: var(--surface-2);
+  border-radius: 8px; font-size: 0.92rem;
+}
+.tool-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.tool-card { display: grid; gap: 6px; transition: transform 0.2s ease; }
+.tool-card:hover { transform: translateY(-2px); }
+.tool-version { font-family: var(--mono); font-size: 0.8rem; color: var(--accent); overflow-wrap: anywhere; }
+.group-pill { font-size: 0.7rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-muted); justify-self: start; }
+
+/* ---------- Code explainer ---------- */
+.file-card { display: grid; gap: 10px; }
+.file-card h3 { font-family: var(--mono); font-size: 0.95rem; margin: 0; overflow-wrap: anywhere; }
+.file-card ul { margin: 0; padding-left: 18px; }
+.file-card li { margin-bottom: 4px; }
+.flow-list { list-style: none; margin: 0; padding: 0; counter-reset: step; display: grid; gap: 8px; }
+.flow-list li {
+  counter-increment: step; display: grid; grid-template-columns: 34px 1fr; gap: 4px 12px; align-items: start;
+  padding: 10px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border);
+}
+.flow-list li::before {
+  content: counter(step); grid-row: span 3; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; font-weight: 700;
+}
+.flow-list .where { grid-column: 2; }
+.flow-list .detail { grid-column: 2; margin: 0; }
+.excerpt-caption { font-size: 0.85rem; color: var(--text-muted); margin: 0 0 6px; }
+
+/* ---------- Quiz ---------- */
+.quiz-option {
+  display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px;
+  background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font: inherit; cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+.quiz-option:hover:not(:disabled) { border-color: var(--accent); transform: translateX(2px); }
+.quiz-option:disabled { cursor: default; }
+.quiz-option.is-correct { border-color: var(--good); background: color-mix(in srgb, var(--good) 14%, var(--surface-2)); }
+.quiz-option.is-wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, var(--surface-2)); }
+.quiz-letter {
+  flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 700;
+  border: 1px solid var(--border); font-size: 0.82rem;
+}
+.quiz-feedback { padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); margin-top: 12px; }
+.quiz-feedback.good { border-color: var(--good); }
+.quiz-feedback.bad { border-color: var(--bad); }
+
+/* ---------- API reference ---------- */
+.op-card { display: grid; gap: 8px; }
+.op-head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.op-path { font-family: var(--mono); font-size: 0.92rem; overflow-wrap: anywhere; }
+.method-badge {
+  font-family: var(--mono); font-size: 0.75rem; font-weight: 700; padding: 3px 9px; border-radius: 6px; color: #fff; min-width: 58px; text-align: center;
+}
+.model-chip { font-family: var(--mono); font-size: 0.78rem; padding: 2px 8px; border-radius: 6px; background: var(--surface-3); border: 1px solid var(--border); }
+.status-chip { font-family: var(--mono); font-size: 0.75rem; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--border); color: var(--text-muted); }
+.search-input { max-width: 420px; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .grid-2, .form-grid { grid-template-columns: 1fr; }
+}

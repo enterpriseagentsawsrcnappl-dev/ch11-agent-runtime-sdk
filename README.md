@@ -119,25 +119,59 @@ pip install -e ".[test]"
 python -m pytest -q tests/unit --cov=app --cov-report=term
 ```
 
-Compose stack (API on port 19011, pgvector Postgres on port 25011):
+Compose stack (one command starts the API, PostgreSQL and the console):
 
 ```
 docker compose up --build
+```
+
+| Service | Host port | What it is |
+|---|---|---|
+| `ui` | 18011 | React console (menus below). Proxies `/v1`, `/health`, `/openapi.json` and `/docs` to the API |
+| `api` | 19011 | FastAPI runtime. Swagger UI at `http://localhost:19011/docs` |
+| `postgres` | 25011 | pgvector Postgres 16 holding the `records` and `run_events` tables |
+
+```
 curl http://localhost:19011/health/live
 curl -X POST http://localhost:19011/v1/runs \
   -H 'X-Tenant-Id: tenant-demo' -H 'X-Permissions: agent:run,run:read' \
   -H 'Content-Type: application/json' \
   -d '{"agent_name":"catalog-helper","task":"find the example widget"}'
-open http://localhost:19011/docs
+open http://localhost:18011
 ```
 
 The Postgres password in `docker-compose.yml` is for the local demo database only.
+
+## UI
+
+The console is in `ui/`: Vite, React 18 and TypeScript, built on the same shell as the platform console in
+`ch30-agent-studio-ui`. It runs on **port 18011** and needs no backend for its offline tests.
+`npm ci`, `npm test` and `npm run build` run inside `ui/`. The dev server (`npm run dev`) also proxies the
+API, to `http://localhost:19011` unless `API_PROXY_TARGET` is set.
+
+Left menu, in order:
+
+- **Overview**: live status cards (API, model, store, tools, agents), the budgets of the first registered agent, an animated SVG of the request path and of the loop's checks, and the six stop reasons.
+- **API reference**: every operation from `/openapi.json`, with method, path, summary, tags, request and response models and status codes. A link opens Swagger UI at `/docs`.
+- **Knowledge Base**
+  - **Term glossary**: 21 terms from this project, each with its definition and where it appears in the code.
+  - **About this Project**: purpose, the PRD, what is implemented, the README's "Not exercised" list, and the PRD's acceptance criteria with a status each.
+  - **Tools & Frameworks**: each library, framework and image the project uses, with its version and role. No Azure entries.
+  - **Code explainer**: the code layout file by file, the request flow of `POST /v1/runs`, and short excerpts copied from the real files.
+- **Check My Understanding** (bottom of the left menu): 9 multiple-choice questions, each with four options, one right answer and an explanation that names the file to read.
+
+Tests for the console (`ui/src`, vitest, offline): glossary and quiz content, every route of the API from
+a copy of the real `/openapi.json` (`ui/src/test/fixtures/openapi.json`), routing for each menu item, and the quiz scoring.
 
 ## Tests
 
 Measured in this pass: **83 passed**, line coverage **87%** of `app/` (641 statements, 84 missed). The missed
 lines are mostly the AWS adapters (`BedrockModel`, `CloudWatchMetrics`, `DynamoDBEventStore`) and the
 `PostgresStore` branch, which the offline suite does not run.
+
+Console (`ui/`): `npm test` runs 46 offline vitest tests (glossary, quiz, API reference from the real
+`/openapi.json` copy, routing for each menu item, Overview and knowledge pages); `npm run build` type-checks and
+builds. Coverage of `ui/src` is about 95% of lines; the thresholds in `ui/vite.config.ts` are 85% lines and functions.
 
 Acceptance criteria covered offline (test names in `tests/unit/`):
 
@@ -215,3 +249,24 @@ Acceptance criteria covered offline (test names in `tests/unit/`):
 9. **Why are metrics dimensions limited to agent name, stop reason and budget name?**
    Personal data must not appear in metric attributes (PRD section 6). The run's task text and answers are not
    metric dimensions, and the unit test checks that no dimension contains `@`.
+
+## Screenshots
+
+**Compose verification (31 Dec 2026):** `docker compose up --build` started the API and PostgreSQL containers, and `GET http://localhost:19011/health/live` returned HTTP 200. Statements elsewhere in this README that say the stack was not run describe the original build pass; this check ran afterwards.
+
+![Swagger UI](docs/screenshots/swagger.png)
+
+Swagger UI (`/docs`), captured from the running docker compose stack.
+
+**UI screenshots** (headless Chrome against the running compose `ui` service on port 18011; the API behind it is on 19011):
+
+| Screen | File |
+|---|---|
+| Overview: status cards, budgets, animated runtime flow | ![Overview](docs/screenshots/ui-overview.png) |
+| API reference: every operation from `/openapi.json` | ![API reference](docs/screenshots/ui-api-reference.png) |
+| Knowledge Base: term glossary | ![Term glossary](docs/screenshots/ui-knowledge-glossary.png) |
+| Knowledge Base: About this Project | ![About this Project](docs/screenshots/ui-knowledge-about.png) |
+| Knowledge Base: Tools & Frameworks | ![Tools and frameworks](docs/screenshots/ui-knowledge-tools.png) |
+| Knowledge Base: Code explainer | ![Code explainer](docs/screenshots/ui-knowledge-code.png) |
+| Check My Understanding | ![Check My Understanding](docs/screenshots/ui-check-my-understanding.png) |
+

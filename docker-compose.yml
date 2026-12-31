@@ -1,5 +1,6 @@
-# Local stack: the runtime API plus PostgreSQL 16 with pgvector (stand-in for the DynamoDB event store).
-# Run: docker compose up --build   then open http://localhost:19011/docs
+# Local stack: the runtime API plus PostgreSQL 16 with pgvector (stand-in for the DynamoDB event store),
+# and the React console (ui/) on port 18011 that proxies /v1, /health, /openapi.json and /docs to the API.
+# Run: docker compose up --build   then open http://localhost:18011 (console) or http://localhost:19011/docs (Swagger)
 services:
   postgres:
     image: pgvector/pgvector:pg16
@@ -24,3 +25,17 @@ services:
       postgres:
         condition: service_healthy
     ports: ["19011:8000"]
+
+  ui:
+    build: ./ui
+    image: ch11-agent-runtime-ui:local
+    depends_on:
+      api:
+        condition: service_healthy
+    ports: ["18011:18011"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:18011/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
